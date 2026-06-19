@@ -32,11 +32,24 @@ export default function errorsRouter({ isWhitelisted, dbGetSite, dbInsertError, 
 
     const origin = req.headers['origin'];
     let hostname;
-    try {
-      hostname = new URL(origin).hostname;
-    } catch {
-      logger.warn('[%s] Error POST rejected – invalid Origin header', reqId);
-      return res.sendStatus(403);
+    if (origin === 'null') {
+      // Firefox suppresses Origin for same-site no-cors sendBeacon; fall back to body.site
+      let earlyBody = req.body;
+      if (typeof earlyBody === 'string') {
+        try { earlyBody = JSON.parse(earlyBody); } catch { earlyBody = null; }
+      }
+      hostname = typeof earlyBody?.site === 'string' && earlyBody.site ? earlyBody.site : null;
+      if (!hostname) {
+        logger.warn('[%s] Error POST rejected – null Origin with no site field in body', reqId);
+        return res.sendStatus(403);
+      }
+    } else {
+      try {
+        hostname = new URL(origin).hostname;
+      } catch {
+        logger.warn('[%s] Error POST rejected – invalid Origin header', reqId);
+        return res.sendStatus(403);
+      }
     }
 
     const site = dbGetSite(hostname);
