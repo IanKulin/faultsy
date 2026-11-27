@@ -24,10 +24,20 @@ The practical risk is low: an attacker can pollute your error log and trigger sp
 Add this to every page you want to monitor, ideally in `<head>`:
 
 ```html
-<script src="https://your-faultsy-server.com/faultsy.js"></script>
+<script src="https://your-faultsy-server.com/faultsy.js" crossorigin="anonymous"></script>
 ```
 
 Replace `your-faultsy-server.com` with the public URL of your Faultsy deployment.
+
+### Why `crossorigin="anonymous"`?
+
+Faultsy is served from a different origin than your site. For security, browsers hide the details of any error thrown by a cross-origin script that wasn't loaded with CORS, and report only the message `Script error.` with no file or line number. Without the attribute, any error inside `faultsy.js` itself would show up that way.
+
+Adding `crossorigin="anonymous"` makes the browser load the snippet using CORS, and Faultsy replies to `/faultsy.js` with `Access-Control-Allow-Origin: *`. No cookies or credentials are sent. The attribute is optional, but recommended.
+
+Note that this attribute only affects the Faultsy script. If you still see `Script error.` in your reports, it came from some other cross-origin script on the page (analytics, ads, a CDN-hosted library), or from a browser extension or in-app browser injecting code. To see real messages for scripts you host on another origin, add `crossorigin="anonymous"` to their tags too and have their servers send `Access-Control-Allow-Origin`. You can't fix this for third-party scripts that don't send the header.
+
+If you add the attribute to a page, make sure your Faultsy server is on a version that sends the CORS header. Otherwise the browser blocks the script and no errors are reported.
 
 The script registers your site automatically on first load. It only captures **unhandled** errors — anything inside a `try/catch` is not reported.
 

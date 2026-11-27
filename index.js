@@ -10,7 +10,7 @@ import session from 'express-session';
 import cookieParser from 'cookie-parser';
 import csrfProtection from 'small-csrf';
 import Logger from '@iankulin/logger';
-import { dbUpsertSite, dbGetSite, dbInsertError, dbGetSiteErrorCount, dbPurgeOldData, dbClose, oneYearAgoCutoff, dbGetAllSitesSummary, dbGetSiteErrors, dbHealthCheck, dbGetWhitelist, dbAddToWhitelist, dbRemoveFromWhitelist, dbGetWhitelistCount, dbIsWhitelisted, dbMigrateWhitelist, dbGetSetting, dbSetSetting, dbUpdateSiteLastNotified } from './db.js';
+import { dbUpsertSite, dbGetSite, dbInsertError, dbGetSiteErrorCount, dbPurgeOldData, dbClose, oneYearAgoCutoff, dbGetAllSitesSummary, dbGetSiteErrors, dbClearSiteErrors, dbHealthCheck, dbGetWhitelist, dbAddToWhitelist, dbRemoveFromWhitelist, dbGetWhitelistCount, dbIsWhitelisted, dbMigrateWhitelist, dbGetSetting, dbSetSetting, dbUpdateSiteLastNotified } from './db.js';
 import { SqliteSessionStore } from './session-store.js';
 import snippetRouter from './routes/snippet.js';
 import errorsRouter from './routes/errors.js';
@@ -164,7 +164,7 @@ app.use(cookieParser());
 const csrf = csrfProtection({ secret: DASHBOARD_SESSION_SECRET });
 
 app.use(authRouter({ DASHBOARD_USER, DASHBOARD_PASSWORD_HASH, csrf }));
-app.use(dashboardRouter({ dbGetAllSitesSummary, dbGetSiteErrors, dbGetSite, csrf }));
+app.use(dashboardRouter({ dbGetAllSitesSummary, dbGetSiteErrors, dbGetSite, dbClearSiteErrors, csrf }));
 app.use(whitelistRouter({ dbGetWhitelist, dbAddToWhitelist, dbRemoveFromWhitelist, dbGetWhitelistCount, csrf }));
 app.use(notificationsRouter({ dbGetSetting, dbSetSetting, csrf }));
 app.use(snippetRouter({ SERVER_URL, isWhitelisted, dbUpsertSite, logger }));

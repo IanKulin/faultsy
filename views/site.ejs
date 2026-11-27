@@ -2,9 +2,16 @@
 <p class="breadcrumb"><a href="/">← Dashboard</a></p>
 <h1><%= site.hostname %></h1>
 <p class="meta">Last seen: <%- formatTs(site.last_seen) %> &nbsp;·&nbsp; Snippet hits: <%= site.snippet_hits %></p>
+<% if (cleared !== null) { %>
+  <p class="flash-success">Cleared <%= cleared %> error<%= cleared === 1 ? '' : 's' %>.</p>
+<% } %>
 <% if (errors.length === 0) { %>
   <p class="empty">No errors recorded in the last 48 hours.</p>
 <% } else { %>
+  <form class="inline" method="POST" action="/site/<%= encodeURIComponent(site.hostname) %>/clear">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit">Clear errors</button>
+  </form>
   <table>
     <thead>
       <tr><th>Time</th><th>Message</th><th>URL</th></tr>
