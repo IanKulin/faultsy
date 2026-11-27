@@ -27,6 +27,8 @@ export default function snippetRouter({ SERVER_URL, isWhitelisted, dbUpsertSite,
   const router = express.Router();
 
   router.get('/faultsy.js', (req, res) => {
+    // Lets pages load the snippet with crossorigin="anonymous" so errors thrown inside it aren't masked as "Script error."
+    res.setHeader('Access-Control-Allow-Origin', '*');
     const referer = req.headers['referer'];
     if (referer) {
       try {
